@@ -16,7 +16,6 @@ processor_spec = importlib.util.spec_from_file_location(
 )
 processor_module = importlib.util.module_from_spec(processor_spec)
 processor_spec.loader.exec_module(processor_module)
-create_sample_input = processor_module.create_sample_input
 process_input = processor_module.process_input
 
 
@@ -43,27 +42,25 @@ with st.sidebar:
         help="Use YYYY-MM format when date headers are only day numbers or cannot be detected.",
     )
 
+    template_path = APP_FOLDER / "shift_roster_input_template.xlsx"
+    st.download_button(
+        "Download Input Template",
+        data=template_path.read_bytes(),
+        file_name="shift_roster_input_template.xlsx",
+        mime="application/vnd.openpyxl-officedocument.spreadsheetml.sheet",
+        use_container_width=True,
+    )
+
     st.divider()
     st.subheader("Excel Input Format")
     st.markdown(
         "**Employee master:** EID and Name are required; `MS Days`, `AS Days`, `NS Days`, `Mandatory Holiday`, and `# of DP` are optional.\n\n"
-        "**Roster:** the first column must contain employee names; date columns contain `B`, `C`, `G`, `OFF`, `L`, or `H`."
+        "**Roster:** the first column must contain employee names. Date cells can use shift codes "
+        "`A`, `B`, `C`, `EM`, `M6`, `M7`, `EG`, `G`, `G930`, `LG`, `M11`, `M12`, `A1`, `A2`, "
+        "`LA`, `E4`, `E5`, `US530`, `US630`, `USC730`, `USC630`, `USM830`, `USM730`, "
+        "`USW930`, `USW830`, `N7`, `N8`, `N9`, `GV10`, `GV11`, `OFF`, `L`, or `H`. "
+        "Exact shift names, timing strings, and region names are also accepted."
     )
-
-col1, col2 = st.columns([1, 3])
-with col1:
-    if st.button("Download Sample Input"):
-        with tempfile.TemporaryDirectory() as temp_dir:
-            sample_path = Path(temp_dir) / "sample_input_shift_roster.xlsx"
-            create_sample_input(sample_path)
-            sample_bytes = sample_path.read_bytes()
-        st.download_button(
-            "Save Sample Excel",
-            data=sample_bytes,
-            file_name="sample_input_shift_roster.xlsx",
-            mime="application/vnd.openpyxl-officedocument.spreadsheetml.sheet",
-            key="sample_download",
-        )
 
 if uploaded_file is not None:
     st.subheader("Uploaded File")

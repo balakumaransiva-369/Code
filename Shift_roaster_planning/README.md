@@ -1,123 +1,91 @@
-# Shift Roster Excel Generator
+# Shift Roster Excel Processor
 
-This folder contains a Python program that converts employee master details and a monthly shift roster into a formatted Excel output.
+This project processes an employee master and a monthly shift roster into a formatted Excel workbook.
 
-## Files
+## Input
 
-- `shift_roster_program.py` – creates the sample input and processes Excel input.
-- `sample_input_shift_roster.xlsx` – sample workbook containing `Employee_Master` and `Shift_Roster` sheets.
-- `output_shift_roster.xlsx` – generated final workbook.
+Download the [input Excel template](./shift_roster_input_template.xlsx) and replace the example employee names, IDs, and roster values.
 
-## Input format
+The input workbook must contain:
 
-### Employee_Master
+- An employee master sheet with `EID` and `Name` columns.
+- A roster sheet whose first column is `Name` and whose remaining headers are dates.
 
-Required columns:
+The template also includes a `Shift_Codes` sheet listing every supported code and its IST timing.
 
-- `EID`
-- `Name`
-- `MS Days`
-- `AS Days`
-- `NS Days`
-- `Mandatory Holiday`
-- `# of DP`
+Optional employee master columns are `MS Days`, `AS Days`, `NS Days`, `Mandatory Holiday`, and `# of DP`.
+The `Supervisor` column is ignored.
 
-`Supervisor` is deliberately not included or copied to the output.
+## Shift codes and IST timings
 
-### Shift_Roster
+Use one of these codes in roster date cells:
 
-- First column: `Name`
-- Remaining column headers: date values such as `2026-10-01`
-- Assignment values:
-  - `B` – B Shift, 2 PM to 11 PM
-  - `C` – C Shift, 4 PM to 1 AM
-  - `G` – General Shift, 9 AM to 6 PM
-  - `OFF` – Off
-  - `L` – Leave
-  - `H` – Holiday
+| Code | Shift | IST timing |
+| --- | --- | --- |
+| `A` | A Shift - Morning | 6:00 AM - 2:00 PM |
+| `B` | B Shift - Afternoon | 2:00 PM - 10:00 PM |
+| `C` | C Shift - Night | 10:00 PM - 6:00 AM |
+| `EM` | Early Morning Shift | 5:00 AM - 2:00 PM |
+| `M6` | Morning Shift | 6:00 AM - 3:00 PM |
+| `M7` | Morning Shift | 7:00 AM - 4:00 PM |
+| `EG` | Early General Shift | 8:00 AM - 5:00 PM |
+| `G` | General Shift | 9:00 AM - 6:00 PM |
+| `G930` | General Shift | 9:30 AM - 6:30 PM |
+| `LG` | Late General Shift | 10:00 AM - 7:00 PM |
+| `M11` | Mid Shift | 11:00 AM - 8:00 PM |
+| `M12` | Mid Shift | 12:00 PM - 9:00 PM |
+| `A1` | Afternoon Shift | 1:00 PM - 10:00 PM |
+| `A2` | Afternoon Shift | 2:00 PM - 11:00 PM |
+| `LA` | Late Afternoon Shift | 3:00 PM - 12:00 AM |
+| `E4` | Evening Shift | 4:00 PM - 1:00 AM |
+| `E5` | Evening Shift | 5:00 PM - 2:00 AM |
+| `US530` | US Shift | 5:30 PM - 2:30 AM |
+| `US630` | US Shift | 6:30 PM - 3:30 AM |
+| `USC730` | US Central Shift | 7:30 PM - 4:30 AM |
+| `USC630` | US Central Shift | 6:30 PM - 3:30 AM |
+| `USM830` | US Mountain Shift | 8:30 PM - 5:30 AM |
+| `USM730` | US Mountain Shift | 7:30 PM - 4:30 AM |
+| `USW930` | US West Coast Shift | 9:30 PM - 6:30 AM |
+| `USW830` | US West Coast Shift | 8:30 PM - 5:30 AM |
+| `N7` | Night Shift | 7:00 PM - 4:00 AM |
+| `N8` | Night Shift | 8:00 PM - 5:00 AM |
+| `N9` | Night Shift | 9:00 PM - 6:00 AM |
+| `GV10` | Graveyard Shift | 10:00 PM - 7:00 AM |
+| `GV11` | Graveyard Shift | 11:00 PM - 8:00 AM |
 
-## Generate and process
+The processor also accepts exact shift names, exact timing strings, and region names such as `India`, `Australia`, `APAC`, `EMEA`, `UK`, `US East Coast EST`, `US Central CST`, `US Mountain MST`, and `US West Coast PST`.
 
-Create or recreate the sample files:
+Use `OFF`, `L`, or `H` for off, leave, and holiday. Blank roster cells are treated as `OFF`.
 
-```powershell
-& d:\369\.venv369\Scripts\python.exe d:\369\Shift_roaster_planning\shift_roster_program.py --create-sample
-```
+## Command line
 
 Process an existing workbook:
 
-```powershell
-& d:\369\.venv369\Scripts\python.exe d:\369\Shift_roaster_planning\shift_roster_program.py --input d:\369\Shift_roaster_planning\my_roster.xlsx --output d:\369\Shift_roaster_planning\my_roster_output.xlsx
+```bash
+python shift_roster_program.py --input input.xlsx --output processed.xlsx
 ```
 
-If the month cannot be inferred from date headers, provide it explicitly:
+When date headers contain only day numbers, provide the month:
 
-```powershell
-& d:\369\.venv369\Scripts\python.exe d:\369\Shift_roaster_planning\shift_roster_program.py --input d:\369\Shift_roaster_planning\my_roster.xlsx --output d:\369\Shift_roaster_planning\my_roster_output.xlsx --month 2026-10
+```bash
+python shift_roster_program.py --input input.xlsx --output processed.xlsx --month 2026-10
 ```
 
-The script detects sheets and header columns automatically. Employee master column names may use `EID` or `Employee ID` and `Name` or `Employee Name`. The roster must have a Name/Names column and date headers. A weekday row is ignored automatically.
+The `--input` argument is required.
+
+## Streamlit app
+
+```bash
+python -m streamlit run app.py
+```
+
+Upload an `.xlsx` or `.xlsm` workbook, optionally provide its month in `YYYY-MM` format, and select **Process Excel**.
 
 ## Output sheets
 
-- `Employee_Master` – master details without Supervisor
-- `Monthly_Roster` – employee-by-date roster in the format shown in the image
-- `Daily_Assignment` – normalized one-row-per-assignment data
-- `Shift_Summary` – number of assignments by shift type
-- `Validation` – working, off, leave, and holiday counts
-- `Invalid Entries` – only appears when invalid codes or date headers are found
-
-## Streamlit Web Interface
-
-Launch the browser application:
-
-```powershell
-cd d:\369\Shift_roaster_planning
-& d:\369\.venv369\Scripts\python.exe -m streamlit run app.py
-```
-
-Then:
-
-1. Upload an `.xlsx` or `.xlsm` roster file.
-2. Enter the month in `YYYY-MM` format if the date headers cannot be inferred.
-3. Select **Process Excel**.
-4. Preview the output sheets.
-5. Select **Download Processed Excel**.
-
-A sample input workbook can also be downloaded directly from the web interface.
-
-## Deploy as a public, sign-in-free web app
-
-Streamlit Community Cloud can provide private apps that require sign-in. To ensure the public URL works without users signing in, host this app on a public web service such as Render or Railway.
-
-### Recommended: Render
-
-1. Push this project folder to a private GitHub repository. The source code remains unavailable to users.
-2. Open https://dashboard.render.com/ and create a new **Web Service**.
-3. Connect the private GitHub repository.
-4. Choose **Docker** as the runtime.
-5. Use the included `Dockerfile` and `render.yaml`.
-6. Deploy the service.
-
-Render provides a public HTTPS URL similar to:
-
-`https://shift-roster-excel.onrender.com`
-
-Users open this URL directly. They do not create an account or sign in. They can upload Excel files and download processed Excel files.
-
-### GitHub repository privacy
-
-Use a private GitHub repository for the source code. Private repository access is separate from the public app URL. People visiting the app can use it without seeing or downloading the repository source.
-
-### Alternative: Railway
-
-Railway can also deploy the included Docker container and provide a public HTTPS link. It requires an owner account for deployment, but users of the resulting app do not need accounts.
-
-## Output sheets
-
-- `Employee_Master` – master details without Supervisor
-- `Monthly_Roster` – employee-by-date roster in the format shown in the image
-- `Daily_Assignment` – normalized one-row-per-assignment data
-- `Shift_Summary` – number of assignments by shift type
-- `Validation` – working, off, leave, and holiday counts
-- `Invalid Entries` – only appears when invalid codes or date headers are found
+- `Employee_Master`
+- `Monthly_Roster`
+- `Daily_Assignment`
+- `Shift_Summary`
+- `Validation`
+- `Invalid Entries` when invalid roster values are found

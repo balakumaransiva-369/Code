@@ -12,12 +12,155 @@ from openpyxl.utils import get_column_letter
 
 
 SHIFT_MAP = {
-    "B": ("B Shift", "2:00 PM - 11:00 PM"),
-    "C": ("C Shift", "4:00 PM - 1:00 AM"),
+    "A": ("A Shift - Morning", "6:00 AM - 2:00 PM"),
+    "B": ("B Shift - Afternoon", "2:00 PM - 10:00 PM"),
+    "C": ("C Shift - Night", "10:00 PM - 6:00 AM"),
+    "EM": ("Early Morning Shift", "5:00 AM - 2:00 PM"),
+    "M6": ("Morning Shift", "6:00 AM - 3:00 PM"),
+    "M7": ("Morning Shift", "7:00 AM - 4:00 PM"),
+    "EG": ("Early General Shift", "8:00 AM - 5:00 PM"),
     "G": ("General Shift", "9:00 AM - 6:00 PM"),
+    "G930": ("General Shift", "9:30 AM - 6:30 PM"),
+    "LG": ("Late General Shift", "10:00 AM - 7:00 PM"),
+    "M11": ("Mid Shift", "11:00 AM - 8:00 PM"),
+    "M12": ("Mid Shift", "12:00 PM - 9:00 PM"),
+    "A1": ("Afternoon Shift", "1:00 PM - 10:00 PM"),
+    "A2": ("Afternoon Shift", "2:00 PM - 11:00 PM"),
+    "LA": ("Late Afternoon Shift", "3:00 PM - 12:00 AM"),
+    "E4": ("Evening Shift", "4:00 PM - 1:00 AM"),
+    "E5": ("Evening Shift", "5:00 PM - 2:00 AM"),
+    "US530": ("US Shift", "5:30 PM - 2:30 AM"),
+    "US630": ("US Shift", "6:30 PM - 3:30 AM"),
+    "USC730": ("US Central Shift", "7:30 PM - 4:30 AM"),
+    "USC630": ("US Central Shift", "6:30 PM - 3:30 AM"),
+    "USM830": ("US Mountain Shift", "8:30 PM - 5:30 AM"),
+    "USM730": ("US Mountain Shift", "7:30 PM - 4:30 AM"),
+    "USW930": ("US West Coast Shift", "9:30 PM - 6:30 AM"),
+    "USW830": ("US West Coast Shift", "8:30 PM - 5:30 AM"),
+    "N7": ("Night Shift", "7:00 PM - 4:00 AM"),
+    "N8": ("Night Shift", "8:00 PM - 5:00 AM"),
+    "N9": ("Night Shift", "9:00 PM - 6:00 AM"),
+    "GV10": ("Graveyard Shift", "10:00 PM - 7:00 AM"),
+    "GV11": ("Graveyard Shift", "11:00 PM - 8:00 AM"),
     "OFF": ("Off", "-"),
     "L": ("Leave", "-"),
     "H": ("Holiday", "-"),
+}
+
+SHIFT_CODE_ALIASES = {
+    "a": "A",
+    "a shift": "A",
+    "a shift morning": "A",
+    "b": "B",
+    "b shift": "B",
+    "b shift afternoon": "B",
+    "c": "C",
+    "c shift": "C",
+    "c shift night": "C",
+    "em": "EM",
+    "early morning shift": "EM",
+    "m6": "M6",
+    "morning shift 6": "M6",
+    "m7": "M7",
+    "morning shift 7": "M7",
+    "eg": "EG",
+    "early general shift": "EG",
+    "g": "G",
+    "general shift": "G",
+    "g930": "G930",
+    "general shift 930": "G930",
+    "lg": "LG",
+    "late general shift": "LG",
+    "m11": "M11",
+    "mid shift 11": "M11",
+    "m12": "M12",
+    "mid shift 12": "M12",
+    "a1": "A1",
+    "afternoon shift 1": "A1",
+    "a2": "A2",
+    "afternoon shift 2": "A2",
+    "la": "LA",
+    "late afternoon shift": "LA",
+    "e4": "E4",
+    "evening shift 4": "E4",
+    "e5": "E5",
+    "evening shift 5": "E5",
+    "us530": "US530",
+    "us shift 530": "US530",
+    "us630": "US630",
+    "us shift 630": "US630",
+    "usc730": "USC730",
+    "us central shift 730": "USC730",
+    "usc630": "USC630",
+    "us central shift 630": "USC630",
+    "usm830": "USM830",
+    "us mountain shift 830": "USM830",
+    "usm730": "USM730",
+    "us mountain shift 730": "USM730",
+    "usw930": "USW930",
+    "us west coast shift 930": "USW930",
+    "usw830": "USW830",
+    "us west coast shift 830": "USW830",
+    "n7": "N7",
+    "night shift 7": "N7",
+    "n8": "N8",
+    "night shift 8": "N8",
+    "n9": "N9",
+    "night shift 9": "N9",
+    "gv10": "GV10",
+    "graveyard shift 10": "GV10",
+    "gv11": "GV11",
+    "graveyard shift 11": "GV11",
+    "india": "G",
+    "australia": "EM",
+    "anz": "EM",
+    "asia pacific": "M6",
+    "apac": "M6",
+    "europe": "M12",
+    "emea": "M12",
+    "uk": "A1",
+    "us east coast est": "US630",
+    "us east coast edt": "US530",
+    "us central cst": "USC730",
+    "us central cdt": "USC630",
+    "us mountain mst": "USM830",
+    "us mountain mdt": "USM730",
+    "us west coast pst": "USW930",
+    "us west coast pdt": "USW830",
+    "off": "OFF",
+    "l": "L",
+    "leave": "L",
+    "h": "H",
+    "holiday": "H",
+    "6 00 am 2 00 pm": "A",
+    "2 00 pm 10 00 pm": "B",
+    "10 00 pm 6 00 am": "C",
+    "5 00 am 2 00 pm": "EM",
+    "6 00 am 3 00 pm": "M6",
+    "7 00 am 4 00 pm": "M7",
+    "8 00 am 5 00 pm": "EG",
+    "9 00 am 6 00 pm": "G",
+    "9 30 am 6 30 pm": "G930",
+    "10 00 am 7 00 pm": "LG",
+    "11 00 am 8 00 pm": "M11",
+    "12 00 pm 9 00 pm": "M12",
+    "1 00 pm 10 00 pm": "A1",
+    "2 00 pm 11 00 pm": "A2",
+    "3 00 pm 12 00 am": "LA",
+    "4 00 pm 1 00 am": "E4",
+    "5 00 pm 2 00 am": "E5",
+    "5 30 pm 2 30 am": "US530",
+    "6 30 pm 3 30 am": "US630",
+    "7 30 pm 4 30 am": "USC730",
+    "8 30 pm 5 30 am": "USM830",
+    "7 30 pm 4 30 am": "USM730",
+    "9 30 pm 6 30 am": "USW930",
+    "8 30 pm 5 30 am": "USW830",
+    "7 00 pm 4 00 am": "N7",
+    "8 00 pm 5 00 am": "N8",
+    "9 00 pm 6 00 am": "N9",
+    "10 00 pm 7 00 am": "GV10",
+    "11 00 pm 8 00 am": "GV11",
 }
 
 MASTER_COLUMNS = ["EID", "Name", "MS Days", "AS Days", "NS Days", "Mandatory Holiday", "# of DP"]
@@ -66,71 +209,6 @@ def parse_date(value, month_hint=None):
         except ValueError:
             return None
     return None
-
-
-def create_sample_input(path: Path):
-    wb = Workbook()
-    master = wb.active
-    master.title = "Employee_Master"
-
-    headers = MASTER_COLUMNS
-    master.append(headers)
-
-    employees = []
-    patterns = {}
-    shift_cycle = ["B", "C", "G"]
-
-    for index in range(1, 25):
-        eid = f"EMP{index:03d}"
-        name = f"Employee {index:02d}"
-        ms_days = 8 + (index % 3)
-        as_days = 8 + ((index + 1) % 3)
-        ns_days = 7 + (index % 2)
-        mandatory_holiday = 2
-        duty_periods = 26
-        employees.append([eid, name, ms_days, as_days, ns_days, mandatory_holiday, duty_periods])
-
-        primary_shift = shift_cycle[(index - 1) % 3]
-        monthly_pattern = []
-        for day in range(1, 32):
-            if day in (6, 13, 20, 27):
-                code = "OFF"
-            elif day == 25:
-                code = "H"
-            elif day == 18 and index % 6 == 0:
-                code = "L"
-            else:
-                code = primary_shift
-                if index > 8 and day % 9 == 0:
-                    code = shift_cycle[(index + day) % 3]
-            monthly_pattern.append(code)
-        patterns[name] = monthly_pattern
-
-    for row in employees:
-        master.append(row)
-
-    roster = wb.create_sheet("Shift_Roster")
-    date_headers = ["Name"]
-    dates = []
-    for day in range(1, 32):
-        dates.append(datetime(2026, 12, day).date())
-        date_headers.append(dates[-1])
-    roster.append(date_headers)
-
-    for employee in employees:
-        roster.append([employee[1], *patterns[employee[1]]])
-
-    style_sheet(master)
-    style_sheet(roster)
-
-    for row in master.iter_rows():
-        for cell in row:
-            cell.alignment = Alignment(horizontal="center", vertical="center")
-    for row in roster.iter_rows():
-        for cell in row:
-            cell.alignment = Alignment(horizontal="center", vertical="center")
-
-    wb.save(path)
 
 
 def style_sheet(ws):
@@ -301,8 +379,7 @@ def process_input(input_path: Path, output_path: Path, month_hint=None):
             value = row[col_index] if col_index < len(row) else None
             code = str(value).strip().upper() if value is not None and str(value).strip() else "OFF"
             code = re.sub(r"\s+", " ", code)
-            code_aliases = {"B SHIFT": "B", "C SHIFT": "C", "GENERAL SHIFT": "G", "OFF": "OFF", "L": "L", "LEAVE": "L", "H": "H", "HOLIDAY": "H"}
-            code = code_aliases.get(code, code)
+            code = SHIFT_CODE_ALIASES.get(normalize_header(code), code)
 
             if code not in SHIFT_MAP:
                 roster_errors.append({"Name": name, "Date": original_header, "Invalid Code": code})
@@ -320,7 +397,7 @@ def process_input(input_path: Path, output_path: Path, month_hint=None):
 
     detail_df = pd.DataFrame(normalized)
     if detail_df.empty:
-        raise ValueError("No valid roster entries were found. Check date headers and shift codes (B, C, G, OFF, L, H).")
+        raise ValueError("No valid roster entries were found. Check date headers and shift codes.")
 
     detail_df = detail_df.merge(master_df[["EID", "Name"]], on="Name", how="left", validate="many_to_one")
     detail_df = detail_df[["EID", "Name", "Date", "Day", "Shift Code", "Shift Type", "Shift Time"]]
@@ -337,12 +414,13 @@ def process_input(input_path: Path, output_path: Path, month_hint=None):
     ws_detail = wb.create_sheet("Daily_Assignment")
     put_dataframe(ws_detail, detail_df)
 
-    summary = detail_df.groupby(["Name", "Shift Type"], as_index=False).size().rename(columns={"size": "Count"})
-    summary = summary.pivot(index="Name", columns="Shift Type", values="Count").fillna(0).reset_index()
-    for col in ["B Shift", "C Shift", "General Shift", "Off", "Leave", "Holiday"]:
-        if col not in summary.columns:
-            summary[col] = 0
-    summary = summary[["Name"] + [c for c in ["B Shift", "C Shift", "General Shift", "Off", "Leave", "Holiday"] if c in summary.columns]]
+    summary_detail = detail_df.assign(
+        Shift_Label=detail_df["Shift Type"] + " (" + detail_df["Shift Time"] + ")"
+    )
+    summary = summary_detail.groupby(["Name", "Shift_Label"], as_index=False).size().rename(columns={"size": "Count"})
+    summary = summary.pivot(index="Name", columns="Shift_Label", values="Count").fillna(0).reset_index()
+    summary_columns = [c for c in summary.columns if c != "Name"]
+    summary = summary[["Name"] + sorted(summary_columns)]
     ws_summary = wb.create_sheet("Shift_Summary")
     put_dataframe(ws_summary, summary)
 
@@ -400,17 +478,14 @@ def main():
     parser = argparse.ArgumentParser(description="Create and process a shift roster Excel workbook.")
     parser.add_argument("--input", type=Path, help="Input Excel workbook")
     parser.add_argument("--output", type=Path, help="Output Excel workbook")
-    parser.add_argument("--create-sample", action="store_true", help="Create a sample input workbook")
     parser.add_argument("--month", type=str, help="Roster month in YYYY-MM format, for example 2026-10")
     args = parser.parse_args()
 
     folder = Path(__file__).resolve().parent
-    input_path = args.input or folder / "sample_input_shift_roster.xlsx"
-    output_path = args.output or folder / "output_shift_roster.xlsx"
-
-    if args.create_sample or not input_path.exists():
-        create_sample_input(input_path)
-        print(f"Created sample input: {input_path}")
+    input_path = args.input
+    output_path = args.output or folder / "processed_shift_roster.xlsx"
+    if input_path is None:
+        parser.error("--input is required")
 
     month_hint = None
     if args.month:
